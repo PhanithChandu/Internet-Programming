@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hotel Room Booking</title>
+  <style>
+    :root { --navy:#17324d; --gold:#d4a72c; --ice:#eef4f7; --line:#d4dde3; }
+    * { box-sizing:border-box; } body { margin:0; font-family:Trebuchet MS,sans-serif; color:#21303c; background:white; }
+    header { background:var(--navy); color:white; padding:18px 6%; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; } main { max-width:1050px; margin:auto; padding:24px 20px; }
+    .search { background:var(--ice); border:1px solid var(--line); padding:18px; display:grid; grid-template-columns:2fr 1fr 1fr 1fr auto; gap:10px; align-items:end; }
+    label { display:grid; gap:6px; font-size:13px; font-weight:bold; } input,select { width:100%; padding:10px; border:1px solid var(--line); }
+    button { border:0; padding:11px 14px; background:var(--gold); color:#17324d; cursor:pointer; font-weight:bold; }
+    .rooms { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:22px; }
+    .room { border:1px solid var(--line); border-radius:6px; overflow:hidden; background:white; }
+    .room-image { height:110px; background:linear-gradient(135deg,#b6d1d8,#557f86); }
+    .room-body { padding:14px; } .room-body h3 { margin:0 0 8px; } .price { color:#8a6500; font-size:18px; font-weight:bold; }
+    .booking { margin-top:24px; border-top:3px solid var(--navy); padding-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .booking form { display:grid; gap:10px; } #status { background:var(--ice); padding:16px; min-height:150px; }
+    @media (max-width:760px) { .search,.rooms,.booking { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header><h1>Blue Bay Hotels</h1><span>My Bookings</span></header>
+  <main>
+    <h2>Find a room</h2>
+    <section class="search">
+      <label>Destination<input id="destination" value="Goa" placeholder="City or hotel"></label>
+      <label>Check-in<input id="checkin" type="date"></label>
+      <label>Check-out<input id="checkout" type="date"></label>
+      <label>Guests<select id="guests"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+      <button onclick="findRooms()">Search</button>
+    </section>
+
+    <section class="rooms" id="rooms">
+      <article class="room"><div class="room-image"></div><div class="room-body"><h3>Standard Room</h3><p>1 Double Bed | Wi-Fi | Breakfast</p><span class="price">Rs. 2,500 / night</span><p><button onclick="selectRoom('Standard Room')">Book</button></p></div></article>
+      <article class="room"><div class="room-image"></div><div class="room-body"><h3>Deluxe Room</h3><p>Sea View | Wi-Fi | Breakfast</p><span class="price">Rs. 4,000 / night</span><p><button onclick="selectRoom('Deluxe Room')">Book</button></p></div></article>
+      <article class="room"><div class="room-image"></div><div class="room-body"><h3>Family Suite</h3><p>2 Rooms | Pool | Breakfast</p><span class="price">Rs. 6,500 / night</span><p><button onclick="selectRoom('Family Suite')">Book</button></p></div></article>
+    </section>
+
+    <section class="booking">
+      <form id="bookingForm">
+        <h3>Booking Details</h3>
+        <input id="guestName" placeholder="Guest name" required>
+        <input id="email" type="email" placeholder="Email" required>
+        <input id="selectedRoom" placeholder="Selected room" readonly required>
+        <button type="submit">Confirm Booking</button>
+      </form>
+      <aside id="status"><h3>Booking Status</h3><p>No booking made yet.</p></aside>
+    </section>
+  </main>
+  <script>
+    function findRooms() {
+      const destination = document.getElementById('destination').value || 'your destination';
+      document.getElementById('status').innerHTML = '<h3>Search Result</h3><p>Showing available rooms in ' + destination + '.</p>';
+    }
+    function selectRoom(room) {
+      document.getElementById('selectedRoom').value = room;
+      document.querySelector('.booking').scrollIntoView({behavior:'smooth'});
+    }
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('guestName').value;
+      const room = document.getElementById('selectedRoom').value;
+      const bookingId = 'HTL' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('status').innerHTML = `<h3>Confirmed</h3><p>Booking ID: ${bookingId}</p><p>${name}, your ${room} is reserved.</p><button type="button" onclick="cancelBooking()">Cancel Booking</button>`;
+    });
+    function cancelBooking() { document.getElementById('status').innerHTML = '<h3>Cancelled</h3><p>The booking has been cancelled.</p>'; }
+  </script>
+</body>
+</html>

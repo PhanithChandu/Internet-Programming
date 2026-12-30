@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Train Reservation System</title>
+  <style>
+    :root { --blue:#0b4775; --orange:#e88d24; --paper:#eef3f6; --line:#cbd7df; }
+    * { box-sizing:border-box; } body { margin:0; font-family:Verdana,sans-serif; background:var(--paper); color:#1d303d; }
+    header { background:var(--blue); color:white; padding:17px 6%; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; } main { max-width:1100px; margin:auto; padding:24px 20px; }
+    .search { display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:10px; background:white; border-left:5px solid var(--orange); padding:16px; }
+    label { display:grid; gap:6px; font-size:13px; font-weight:bold; } input,select { width:100%; padding:10px; border:1px solid var(--line); }
+    button { border:0; background:var(--blue); color:white; padding:10px 14px; cursor:pointer; } .search button { background:var(--orange); color:#1d303d; }
+    .layout { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-top:18px; }
+    .train { background:white; border:1px solid var(--line); padding:14px; margin-bottom:10px; display:grid; grid-template-columns:2fr 1fr 1fr auto; align-items:center; gap:10px; }
+    .train h3 { margin:0 0 5px; } .fare { color:#087d54; font-weight:bold; }
+    .reservation { background:white; border:1px solid var(--line); padding:14px; } form { display:grid; gap:9px; }
+    #pnrStatus,#ticket { margin-top:12px; padding:10px; background:#f5f8fa; min-height:50px; }
+    @media (max-width:760px) { .search,.layout,.train { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header><h1>RailConnect</h1><span>Passenger Login</span></header>
+  <main>
+    <h2>Search Trains</h2>
+    <section class="search">
+      <label>From<input id="from" value="Delhi"></label>
+      <label>To<input id="to" value="Mumbai"></label>
+      <label>Journey Date<input id="date" type="date"></label>
+      <label>Class<select id="classType"><option>AC 1 Tier</option><option>AC 2 Tier</option><option selected>AC 3 Tier</option><option>Sleeper</option></select></label>
+      <button onclick="searchTrains()">Search</button>
+    </section>
+
+    <section class="layout">
+      <div id="trains">
+        <article class="train"><div><h3>Rajdhani Express</h3><span>06:00 - 16:30 | Via Ahmedabad</span></div><div><strong>Available</strong><br>32 seats</div><div class="fare">Rs. 1,850</div><button onclick="selectTrain('Rajdhani Express')">Reserve</button></article>
+        <article class="train"><div><h3>Duronto Express</h3><span>08:30 - 19:20 | Direct</span></div><div><strong>Available</strong><br>18 seats</div><div class="fare">Rs. 1,620</div><button onclick="selectTrain('Duronto Express')">Reserve</button></article>
+        <article class="train"><div><h3>Passenger Express</h3><span>11:15 - 23:45 | 8 stops</span></div><div><strong>Waiting</strong><br>RAC 4</div><div class="fare">Rs. 760</div><button onclick="selectTrain('Passenger Express')">Reserve</button></article>
+      </div>
+
+      <aside class="reservation">
+        <form id="reservationForm">
+          <h3>Reservation</h3>
+          <input id="passenger" placeholder="Passenger name" required>
+          <input id="age" type="number" min="1" placeholder="Age" required>
+          <input id="selectedTrain" placeholder="Selected train" readonly required>
+          <button type="submit">Pay & Reserve</button>
+        </form>
+        <div id="ticket"></div>
+        <h3>Check PNR Status</h3>
+        <input id="pnrInput" placeholder="Enter PNR number">
+        <button onclick="checkPnr()" type="button">Check Status</button>
+        <div id="pnrStatus"></div>
+      </aside>
+    </section>
+  </main>
+  <script>
+    function searchTrains() {
+      const route = document.getElementById('from').value + ' to ' + document.getElementById('to').value;
+      document.getElementById('ticket').innerHTML = '<p>Showing trains for ' + route + '</p>';
+    }
+    function selectTrain(train) {
+      document.getElementById('selectedTrain').value = train;
+      document.querySelector('.reservation').scrollIntoView({behavior:'smooth'});
+    }
+    document.getElementById('reservationForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const pnr = 'PNR' + Math.floor(10000000 + Math.random() * 90000000);
+      const name = document.getElementById('passenger').value;
+      const train = document.getElementById('selectedTrain').value;
+      document.getElementById('ticket').innerHTML = `<h3>Ticket Confirmed</h3><p>PNR: ${pnr}</p><p>${name} | ${train}</p><p>Status: Confirmed</p><button type="button" onclick="cancelTicket()">Cancel Ticket</button>`;
+    });
+    function cancelTicket() { document.getElementById('ticket').innerHTML = '<h3>Ticket Cancelled</h3><p>Refund request submitted. Refundable amount is calculated by the admin.</p>'; }
+    function checkPnr() {
+      const pnr = document.getElementById('pnrInput').value.trim();
+      document.getElementById('pnrStatus').innerHTML = pnr ? '<strong>Status:</strong> Confirmed' : '<strong>Status:</strong> Enter a PNR number';
+    }
+  </script>
+</body>
+</html>

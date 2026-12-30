@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library Management System</title>
+  <style>
+    :root { --ink:#17212b; --accent:#157f73; --paper:#f5f1e8; --line:#c9c1b2; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Georgia, serif; color:var(--ink); background:var(--paper); }
+    header { background:#233d4d; color:white; padding:18px 5%; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; font-size:24px; }
+    nav button, .action { border:0; padding:8px 12px; margin-left:6px; background:white; color:#233d4d; cursor:pointer; }
+    main { max-width:1100px; margin:auto; padding:24px 20px; }
+    .toolbar { display:flex; gap:10px; margin-bottom:18px; }
+    input, select { width:100%; padding:10px; border:1px solid var(--line); background:white; }
+    .toolbar input { flex:1; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .card { background:white; border:1px solid var(--line); border-radius:6px; padding:16px; }
+    .card h3 { margin:0 0 8px; }
+    .status { display:inline-block; padding:4px 8px; font-size:12px; background:#d9eee9; color:#07584f; }
+    .status.issued { background:#f5dfb9; color:#704900; }
+    .admin { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:24px; }
+    form { display:grid; gap:10px; }
+    .admin form { background:white; border:1px solid var(--line); padding:16px; }
+    button.primary { border:0; background:var(--accent); color:white; padding:10px; cursor:pointer; }
+    #message { min-height:24px; color:#07584f; margin-top:12px; }
+    @media (max-width:700px) { header, .toolbar { flex-direction:column; } nav { margin-top:10px; } .grid,.admin { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header><h1>Central Library</h1><nav><button onclick="showUser()">Student</button><button onclick="showAdmin()">Admin</button></nav></header>
+  <main>
+    <section id="catalog">
+      <h2>Book Catalog</h2>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search title or author">
+        <select id="semester"><option value="">All semesters</option><option>Semester 1</option><option>Semester 2</option><option>Semester 3</option></select>
+      </div>
+      <div class="grid" id="books"></div>
+    </section>
+
+    <section class="admin" id="adminPanel">
+      <form id="addBook">
+        <h3>Add / Update Book</h3>
+        <input id="title" placeholder="Book title" required>
+        <input id="author" placeholder="Author" required>
+        <input id="copies" type="number" min="1" value="1" required>
+        <select id="bookSemester"><option>Semester 1</option><option>Semester 2</option><option>Semester 3</option></select>
+        <button class="primary" type="submit">Save Book</button>
+      </form>
+      <form id="issueBook">
+        <h3>Issue / Return</h3>
+        <input id="student" placeholder="Student name" required>
+        <select id="issueTitle" required></select>
+        <input id="issueDate" type="date" required>
+        <button class="primary" type="submit">Issue Book</button>
+      </form>
+    </section>
+    <p id="message"></p>
+  </main>
+
+  <script>
+    let books = [
+      {title:'Web Programming Basics',author:'A. Sharma',copies:4,semester:'Semester 1',status:'Available'},
+      {title:'Database Systems',author:'R. Kumar',copies:2,semester:'Semester 2',status:'Available'},
+      {title:'Computer Networks',author:'S. Patel',copies:1,semester:'Semester 3',status:'Issued'}
+    ];
+
+    function render() {
+      const query = document.getElementById('search').value.toLowerCase();
+      const semester = document.getElementById('semester').value;
+      const list = books.filter(b => (!semester || b.semester === semester) && (b.title.toLowerCase().includes(query) || b.author.toLowerCase().includes(query)));
+      document.getElementById('books').innerHTML = list.map(b => `<article class="card"><h3>${b.title}</h3><p>Author: ${b.author}</p><p>${b.semester} | Copies: ${b.copies}</p><span class="status ${b.status === 'Issued' ? 'issued' : ''}">${b.status}</span></article>`).join('') || '<p>No books found.</p>';
+      document.getElementById('issueTitle').innerHTML = books.map((b,i) => `<option value="${i}">${b.title}</option>`).join('');
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('semester').addEventListener('change', render);
+    document.getElementById('addBook').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const title = document.getElementById('title').value;
+      const existing = books.find(b => b.title.toLowerCase() === title.toLowerCase());
+      if (existing) { existing.author = document.getElementById('author').value; existing.copies = Number(document.getElementById('copies').value); existing.semester = document.getElementById('bookSemester').value; }
+      else books.push({title,author:document.getElementById('author').value,copies:Number(document.getElementById('copies').value),semester:document.getElementById('bookSemester').value,status:'Available'});
+      document.getElementById('message').textContent = 'Book saved successfully.';
+      this.reset(); render();
+    });
+    document.getElementById('issueBook').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const book = books[document.getElementById('issueTitle').value];
+      if (book.copies > 0) { book.copies--; book.status = 'Issued'; document.getElementById('message').textContent = `${book.title} issued to ${document.getElementById('student').value}.`; }
+      else document.getElementById('message').textContent = 'No copies available.';
+      render();
+    });
+    function showAdmin() { document.getElementById('adminPanel').style.display='grid'; }
+    function showUser() { document.getElementById('adminPanel').style.display='none'; }
+    render();
+  </script>
+</body>
+</html>

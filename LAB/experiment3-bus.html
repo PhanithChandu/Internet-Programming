@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bus Ticket Booking</title>
+  <style>
+    :root { --blue:#0b5c8c; --yellow:#ffc400; --paper:#f7f9fa; --line:#ccd6dc; }
+    * { box-sizing:border-box; } body { margin:0; font-family:Arial,sans-serif; background:var(--paper); color:#20313b; }
+    header { background:var(--blue); color:white; padding:17px 6%; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; font-size:24px; } main { max-width:1100px; margin:auto; padding:24px 20px; }
+    .search { background:white; border-top:5px solid var(--yellow); box-shadow:0 2px 10px #d6dde0; padding:16px; display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:10px; }
+    label { display:grid; gap:6px; font-weight:bold; font-size:13px; } input,select { padding:10px; border:1px solid var(--line); width:100%; }
+    button { border:0; background:var(--blue); color:white; padding:10px 14px; cursor:pointer; } .search button { background:var(--yellow); color:#20313b; }
+    .layout { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-top:20px; }
+    .bus { background:white; border:1px solid var(--line); margin-bottom:10px; padding:14px; display:grid; grid-template-columns:2fr 1fr 1fr auto; align-items:center; gap:10px; }
+    .bus h3 { margin:0 0 5px; } .fare { color:#087d54; font-size:18px; font-weight:bold; }
+    .side { background:white; border:1px solid var(--line); padding:14px; } #seats { display:grid; grid-template-columns:repeat(4,42px); gap:8px; margin:12px 0; }
+    .seat { width:42px; height:42px; border:1px solid var(--blue); background:white; color:var(--blue); }
+    .seat.selected { background:var(--yellow); border-color:#9c7b00; } .seat.booked { background:#bfc7cb; border-color:#bfc7cb; color:#727b7f; cursor:not-allowed; }
+    #ticket { min-height:80px; } textarea { width:100%; min-height:70px; padding:8px; }
+    @media (max-width:760px) { .search,.layout { grid-template-columns:1fr; } .bus { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header><h1>QuickBus</h1><span>Login | Register</span></header>
+  <main>
+    <h2>Search Bus Tickets</h2>
+    <section class="search">
+      <label>From<input id="from" value="Chennai"></label>
+      <label>To<input id="to" value="Bangalore"></label>
+      <label>Travel Date<input id="date" type="date"></label>
+      <button onclick="searchBuses()">Search</button>
+    </section>
+
+    <section class="layout">
+      <div id="buses">
+        <article class="bus"><div><h3>SR Travels - Volvo</h3><span>22:30 - 06:00 | 7h 30m</span></div><div><strong>Seats</strong><br>18 available</div><div class="fare">Rs. 850</div><button onclick="chooseBus('SR Travels - Volvo')">Select</button></article>
+        <article class="bus"><div><h3>Green Line - Sleeper</h3><span>23:00 - 06:45 | 7h 45m</span></div><div><strong>Seats</strong><br>12 available</div><div class="fare">Rs. 920</div><button onclick="chooseBus('Green Line - Sleeper')">Select</button></article>
+        <article class="bus"><div><h3>Metro Coach</h3><span>20:00 - 04:30 | 8h 30m</span></div><div><strong>Seats</strong><br>25 available</div><div class="fare">Rs. 650</div><button onclick="chooseBus('Metro Coach')">Select</button></article>
+      </div>
+
+      <aside class="side">
+        <h3 id="selectedBus">Select a bus</h3>
+        <div id="seats"></div>
+        <label>Passenger Name<input id="passenger" placeholder="Full name"></label><br>
+        <button onclick="bookTicket()">Book Ticket</button>
+        <div id="ticket"></div>
+        <h4>Comment</h4><textarea id="comment" placeholder="Write a comment"></textarea>
+        <button onclick="postComment()">Post</button><p id="commentMessage"></p>
+      </aside>
+    </section>
+  </main>
+  <script>
+    function searchBuses() {
+      const route = document.getElementById('from').value + ' to ' + document.getElementById('to').value;
+      document.getElementById('selectedBus').textContent = 'Search: ' + route;
+    }
+    function chooseBus(bus) {
+      document.getElementById('selectedBus').textContent = bus;
+      document.querySelector('.side').scrollIntoView({behavior:'smooth'});
+    }
+    function buildSeats() {
+      const seatBox = document.getElementById('seats');
+      for (let i=1;i<=16;i++) {
+        const seat = document.createElement('button'); seat.className = 'seat' + (i === 3 || i === 10 ? ' booked' : ''); seat.textContent=i;
+        if (i !== 3 && i !== 10) seat.onclick = function(){ this.classList.toggle('selected'); };
+        else seat.disabled=true;
+        seatBox.appendChild(seat);
+      }
+    }
+    function bookTicket() {
+      const passenger = document.getElementById('passenger').value;
+      const selected = Array.from(document.querySelectorAll('.seat.selected')).map(s => s.textContent);
+      if (!passenger || selected.length === 0) { document.getElementById('ticket').innerHTML='<p>Please enter name and select a seat.</p>'; return; }
+      const pnr = 'PNR' + Math.floor(100000 + Math.random()*900000);
+      document.getElementById('ticket').innerHTML = `<h3>Booking Confirmed</h3><p>${pnr}</p><p>${passenger} | Seats: ${selected.join(', ')}</p><button onclick="cancelTicket()">Cancel Ticket</button>`;
+    }
+    function cancelTicket() { document.getElementById('ticket').innerHTML='<h3>Ticket Cancelled</h3><p>Your booking has been cancelled.</p>'; }
+    function postComment() {
+      if (document.getElementById('comment').value.trim()) { document.getElementById('commentMessage').textContent='Comment posted.'; document.getElementById('comment').value=''; }
+    }
+    buildSeats();
+  </script>
+</body>
+</html>

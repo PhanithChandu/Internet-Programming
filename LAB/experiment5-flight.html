@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flight Reservation System</title>
+  <style>
+    :root { --sky:#1276a6; --sun:#ffd166; --paper:#edf6f9; --line:#c9dbe3; }
+    * { box-sizing:border-box; } body { margin:0; font-family:'Segoe UI',Tahoma,sans-serif; background:var(--paper); color:#18323f; }
+    header { background:#123b50; color:white; padding:16px 6%; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; } main { max-width:1100px; margin:auto; padding:24px 20px; }
+    .search { background:white; border-radius:6px; box-shadow:0 3px 12px #cbd8dc; padding:16px; display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:10px; }
+    label { display:grid; gap:6px; font-size:13px; font-weight:bold; } input,select,textarea { width:100%; padding:10px; border:1px solid var(--line); }
+    button { border:0; background:var(--sky); color:white; padding:10px 14px; cursor:pointer; } .search button { background:var(--sun); color:#18323f; }
+    .layout { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-top:18px; }
+    .flight { background:white; border:1px solid var(--line); border-radius:5px; padding:14px; margin-bottom:10px; display:grid; grid-template-columns:2fr 1fr 1fr auto; align-items:center; gap:10px; }
+    .flight h3 { margin:0 0 5px; } .fare { color:#087d54; font-weight:bold; }
+    .booking { background:white; border:1px solid var(--line); border-radius:5px; padding:14px; } form { display:grid; gap:9px; }
+    #ticket,#feedbackMessage { margin-top:12px; padding:10px; background:#f5f9fa; min-height:50px; } textarea { min-height:70px; }
+    @media (max-width:760px) { .search,.layout,.flight { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header><h1>SkyWay Flights</h1><span>My Tickets</span></header>
+  <main>
+    <h2>Search Flights</h2>
+    <section class="search">
+      <label>From<input id="from" value="Delhi"></label>
+      <label>To<input id="to" value="Bengaluru"></label>
+      <label>Travel Date<input id="date" type="date"></label>
+      <label>Class<select id="classType"><option>Economy</option><option>Premium Economy</option><option>Business</option></select></label>
+      <button onclick="searchFlights()">Search</button>
+    </section>
+
+    <section class="layout">
+      <div id="flights">
+        <article class="flight"><div><h3>SkyWay 204</h3><span>07:30 - 10:10 | 2h 40m</span></div><div><strong>Available</strong><br>Economy seats</div><div class="fare">Rs. 5,800</div><button onclick="selectFlight('SkyWay 204')">Book</button></article>
+        <article class="flight"><div><h3>Air India 612</h3><span>09:45 - 12:35 | 2h 50m</span></div><div><strong>Available</strong><br>Business seats</div><div class="fare">Rs. 8,400</div><button onclick="selectFlight('Air India 612')">Book</button></article>
+        <article class="flight"><div><h3>Indigo 338</h3><span>18:20 - 21:00 | 2h 40m</span></div><div><strong>Available</strong><br>Economy seats</div><div class="fare">Rs. 4,950</div><button onclick="selectFlight('Indigo 338')">Book</button></article>
+      </div>
+
+      <aside class="booking">
+        <form id="bookingForm">
+          <h3>Passenger & Ticket</h3>
+          <input id="passenger" placeholder="Passenger name" required>
+          <input id="passport" placeholder="ID / Passport number" required>
+          <input id="selectedFlight" placeholder="Selected flight" readonly required>
+          <button type="submit">Pay & Book</button>
+        </form>
+        <div id="ticket"></div>
+        <h3>Customer Feedback</h3>
+        <textarea id="feedback" placeholder="Share your experience"></textarea>
+        <button type="button" onclick="submitFeedback()">Submit</button>
+        <p id="feedbackMessage"></p>
+      </aside>
+    </section>
+  </main>
+  <script>
+    function searchFlights() {
+      const route = document.getElementById('from').value + ' to ' + document.getElementById('to').value;
+      document.getElementById('ticket').innerHTML = '<p>Available flights for ' + route + '</p>';
+    }
+    function selectFlight(flight) {
+      document.getElementById('selectedFlight').value = flight;
+      document.querySelector('.booking').scrollIntoView({behavior:'smooth'});
+    }
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const bookingId = 'SW' + Math.floor(100000 + Math.random() * 900000);
+      const passenger = document.getElementById('passenger').value;
+      const flight = document.getElementById('selectedFlight').value;
+      document.getElementById('ticket').innerHTML = `<h3>Booking Confirmed</h3><p>Booking ID: ${bookingId}</p><p>${passenger} | ${flight}</p><p>E-Ticket: Generated</p><button type="button" onclick="cancelFlight()">Cancel Ticket</button>`;
+    });
+    function cancelFlight() { document.getElementById('ticket').innerHTML = '<h3>Booking Cancelled</h3><p>The flight ticket has been cancelled.</p>'; }
+    function submitFeedback() {
+      if (document.getElementById('feedback').value.trim()) { document.getElementById('feedbackMessage').textContent = 'Thank you for your feedback.'; document.getElementById('feedback').value = ''; }
+    }
+  </script>
+</body>
+</html>
